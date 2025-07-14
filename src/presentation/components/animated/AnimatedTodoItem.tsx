@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence, useAnimation } from 'framer-motion';
-import { Check, Edit2, Trash2, GripVertical } from 'lucide-react';
+import { Check, Edit2, Trash2 } from 'lucide-react';
 import { cn } from '@/presentation/lib/transitions';
-import { magneticHover } from '@/presentation/lib/animations';
 import { useSwipeGesture, hapticFeedback } from '@/presentation/lib/gestures';
 
 interface Todo {
@@ -17,7 +16,7 @@ interface Todo {
 interface AnimatedTodoItemProps {
   todo: Todo;
   index: number;
-  onToggle: (id: string) => void;
+  onToggle: (id: string, completed: boolean) => void;
   onEdit: (todo: Todo) => void;
   onDelete: (id: string) => void;
   isDragging?: boolean;
@@ -35,6 +34,7 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showCompleteAction, setShowCompleteAction] = useState(false);
   const controls = useAnimation();
   
   const { bind, x } = useSwipeGesture({
@@ -42,11 +42,19 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
     onSwipeLeft: () => {
       hapticFeedback.medium();
       setShowDeleteConfirm(true);
+      setShowCompleteAction(false);
       setTimeout(() => setShowDeleteConfirm(false), 3000);
     },
     onSwipeRight: () => {
       if (showDeleteConfirm) {
         setShowDeleteConfirm(false);
+      } else {
+        hapticFeedback.light();
+        setShowCompleteAction(true);
+        setTimeout(() => {
+          handleToggle();
+          setShowCompleteAction(false);
+        }, 300);
       }
     },
   });
@@ -61,7 +69,7 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
       });
     }
     
-    onToggle(todo.id);
+    onToggle(todo.id, !todo.completed);
   };
 
   const handleDelete = () => {
@@ -109,8 +117,7 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
       exit={!isDragging ? "exit" : undefined}
       variants={!isDragging ? itemVariants : undefined}
       custom={index}
-      style={{ x: isDragging ? 0 : x }}
-      whileHover={!isDragging ? "hover" : undefined}
+      style={{ x: isDragging ? 0 : x, touchAction: 'pan-y' }}
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
       className="relative"
@@ -132,58 +139,81 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
             </button>
           </motion.div>
         )}
+        {showCompleteAction && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            className={cn(
+              "absolute inset-0 rounded-lg flex items-center justify-start px-4 z-10",
+              todo.completed ? "bg-orange-500" : "bg-green-500"
+            )}
+          >
+            <span className="text-white font-medium">
+              {todo.completed ? "Mark as incomplete" : "Mark as complete"}
+            </span>
+          </motion.div>
+        )}
       </AnimatePresence>
 
       <motion.div
-        variants={magneticHover}
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
+        transition={{ type: "spring", stiffness: 400, damping: 17 }}
         className={cn(
           "group relative bg-white rounded-lg shadow-sm",
           "border border-gray-200 p-4",
-          "transition-all duration-200",
-          isDragging && "opacity-50 shadow-lg",
+          "transition-shadow duration-200",
+          "hover:shadow-md",
+          isDragging && "opacity-50 shadow-lg cursor-grabbing",
+          !isDragging && "cursor-grab",
           todo.completed && "opacity-60"
         )}
       >
         <div className="flex items-start gap-3">
-          {dragHandleProps && (
-            <motion.div
-              {...dragHandleProps}
-              whileHover={{ scale: 1.1 }}
+          {/* Checkbox area - not draggable */}
+          <div className="flex-shrink-0">
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="mt-1 cursor-move touch-none"
-            >
-              <GripVertical className="h-5 w-5 text-gray-400" />
-            </motion.div>
-          )}
-
-          <motion.button
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={handleToggle}
-            className={cn(
-              "relative mt-0.5 h-5 w-5 rounded-full border-2",
-              "transition-all duration-200",
-              todo.completed
-                ? "bg-green-500 border-green-500"
-                : "border-gray-300 hover:border-gray-400"
-            )}
-          >
-            <AnimatePresence>
-              {todo.completed && (
-                <motion.div
-                  initial={{ scale: 0, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0, opacity: 0 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                  className="absolute inset-0 flex items-center justify-center"
-                >
-                  <Check className="h-3 w-3 text-white" />
-                </motion.div>
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleToggle();
+              }}
+              style={{ touchAction: 'none' }}
+              className={cn(
+                "relative mt-0.5 h-5 w-5 rounded-full border-2 z-10",
+                "transition-all duration-200",
+                todo.completed
+                  ? "bg-green-500 border-green-500"
+                  : "border-gray-300 hover:border-gray-400"
               )}
-            </AnimatePresence>
-          </motion.button>
+            >
+              <AnimatePresence>
+                {todo.completed && (
+                  <motion.div
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0, opacity: 0 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                    className="absolute inset-0 flex items-center justify-center"
+                  >
+                    <Check className="h-3 w-3 text-white" />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.button>
+          </div>
 
-          <div className="flex-1 min-w-0">
+          {/* Draggable content area */}
+          <div 
+            className="flex-1 min-w-0 select-none cursor-grab active:cursor-grabbing"
+            {...dragHandleProps}
+            onClick={() => onEdit(todo)}
+          >
             <motion.h3
               layout
               className={cn(
@@ -219,8 +249,13 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
                     key={tag}
                     initial={{ scale: 0, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    transition={{ delay: tagIndex * 0.05 }}
-                    whileHover={{ scale: 1.05 }}
+                    transition={{ 
+                      delay: tagIndex * 0.05,
+                      type: "spring",
+                      stiffness: 400,
+                      damping: 17
+                    }}
+                    whileHover={{ scale: 1.02 }}
                     className={cn(
                       "inline-flex items-center px-2 py-1",
                       "text-xs font-medium rounded-full",
@@ -244,8 +279,9 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
                 className="flex items-center gap-1"
               >
                 <motion.button
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 17 }}
                   onClick={() => onEdit(todo)}
                   className={cn(
                     "p-1.5 rounded-md",
@@ -258,8 +294,9 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
                 </motion.button>
 
                 <motion.button
-                  whileHover={{ scale: 1.1, rotate: -10 }}
-                  whileTap={{ scale: 0.9 }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 17 }}
                   onClick={handleDelete}
                   className={cn(
                     "p-1.5 rounded-md",

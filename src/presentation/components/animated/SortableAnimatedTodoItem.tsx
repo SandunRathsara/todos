@@ -15,7 +15,7 @@ interface Todo {
 interface SortableAnimatedTodoItemProps {
   todo: Todo;
   index: number;
-  onToggle: (id: string) => void;
+  onToggle: (id: string, completed: boolean) => void;
   onEdit: (todo: Todo) => void;
   onDelete: (id: string) => void;
 }

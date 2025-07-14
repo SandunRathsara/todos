@@ -36,7 +36,7 @@ interface Todo {
 interface EnhancedTodoListProps {
   todos: Todo[];
   isLoading?: boolean;
-  onToggle: (id: string) => void;
+  onToggle: (id: string, completed: boolean) => void;
   onEdit: (todo: Todo) => void;
   onDelete: (id: string) => void;
   onReorder: (todoIds: string[]) => void;
@@ -66,12 +66,12 @@ export const EnhancedTodoList: React.FC<EnhancedTodoListProps> = ({
     })
   );
 
-  const handleToggle = useCallback((id: string) => {
+  const handleToggle = useCallback((id: string, completed: boolean) => {
     const todo = todos.find(t => t.id === id);
-    if (todo && !todo.completed) {
+    if (todo && !todo.completed && completed) {
       triggerConfetti();
     }
-    onToggle(id);
+    onToggle(id, completed);
   }, [todos, onToggle, triggerConfetti]);
 
   const handleDragStart = (event: DragStartEvent) => {
