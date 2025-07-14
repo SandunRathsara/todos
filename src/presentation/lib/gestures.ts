@@ -139,8 +139,48 @@ export const usePullToRefresh = (onRefresh: () => Promise<void>, threshold = 150
   const [isRefreshing, setIsRefreshing] = useState(false);
   const y = useMotionValue(0);
   
+  // Helper function to check if drag originated from a draggable element
+  const shouldIgnoreDrag = (target: EventTarget | null): boolean => {
+    if (!target || !(target instanceof HTMLElement)) return false;
+    
+    const element = target as HTMLElement;
+    
+    // Check if the element or any of its parents are draggable
+    const draggableElement = element.closest('.cursor-grab') ||
+                            element.closest('.cursor-grabbing') ||
+                            element.closest('[draggable="true"]') ||
+                            // Check for @dnd-kit attributes (they add tabindex, role, etc.)
+                            element.closest('[tabindex="0"][role]') ||
+                            element.closest('[data-dnd-kit-draggable-id]') ||
+                            // Check if element itself has draggable indicators
+                            element.matches('.cursor-grab') ||
+                            element.matches('.cursor-grabbing') ||
+                            element.hasAttribute('draggable') ||
+                            // Check for touch-action or other gesture-related attributes
+                            element.style.touchAction === 'none' ||
+                            // Check for common button/interactive elements within draggable areas
+                            (element.closest('[role="button"]') && element.closest('.cursor-grab'));
+    
+    // Debug logging (can be removed later)
+    if (draggableElement) {
+      console.debug('PullToRefresh: Ignoring drag from draggable element:', {
+        element: element.tagName,
+        classes: element.className,
+        closestGrab: !!element.closest('.cursor-grab'),
+        closestGrabbing: !!element.closest('.cursor-grabbing'),
+      });
+    }
+    
+    return !!draggableElement;
+  };
+  
   const bind = useGesture({
-    onDrag: ({ movement: [, my], last, cancel }) => {
+    onDrag: ({ movement: [, my], last, cancel, event }) => {
+      // Ignore drags from draggable elements
+      if (shouldIgnoreDrag(event?.target)) {
+        return;
+      }
+      
       if (my > 0 && window.scrollY === 0) {
         y.set(Math.min(my * 0.5, threshold * 1.5));
         

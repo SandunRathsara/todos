@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence, useAnimation } from 'framer-motion';
 import { Check, Edit2, Trash2 } from 'lucide-react';
 import { cn } from '@/presentation/lib/transitions';
-import { useSwipeGesture, hapticFeedback } from '@/presentation/lib/gestures';
 import { smoothTodoEntry, smoothInteraction, ultraSmoothSpring } from '@/presentation/lib/animations';
 
 interface Todo {
@@ -34,35 +33,9 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
   dragHandleProps,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [showCompleteAction, setShowCompleteAction] = useState(false);
   const controls = useAnimation();
-  
-  const { x } = useSwipeGesture({
-    threshold: 100,
-    onSwipeLeft: () => {
-      hapticFeedback.medium();
-      setShowDeleteConfirm(true);
-      setShowCompleteAction(false);
-      setTimeout(() => setShowDeleteConfirm(false), 3000);
-    },
-    onSwipeRight: () => {
-      if (showDeleteConfirm) {
-        setShowDeleteConfirm(false);
-      } else {
-        hapticFeedback.light();
-        setShowCompleteAction(true);
-        setTimeout(() => {
-          handleToggle();
-          setShowCompleteAction(false);
-        }, 300);
-      }
-    },
-  });
 
   const handleToggle = async () => {
-    hapticFeedback.light();
-    
     if (!todo.completed) {
       controls.start({
         scale: [1, 1.05, 1],
@@ -77,7 +50,6 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
   };
 
   const handleDelete = () => {
-    hapticFeedback.heavy();
     controls.start({
       scale: 0,
       opacity: 0,
@@ -90,50 +62,17 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
   const staggerDelay = index * 0.05;
 
   return (
-          <motion.div
-        layout={!isDragging}
-        initial={!isDragging ? "hidden" : undefined}
-        animate={isDragging ? undefined : "visible"}
-        exit={!isDragging ? "exit" : undefined}
-        variants={!isDragging ? smoothTodoEntry : undefined}
-        transition={!isDragging ? { delay: staggerDelay } : undefined}
-        style={{ x: isDragging ? 0 : x, touchAction: 'pan-y' }}
-        onHoverStart={() => setIsHovered(true)}
-        onHoverEnd={() => setIsHovered(false)}
-        className="relative"
-      >
-      <AnimatePresence>
-        {showDeleteConfirm && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            className="absolute inset-0 bg-red-500 rounded-lg flex items-center justify-end px-4 z-10"
-          >
-            <button
-              onClick={handleDelete}
-              className="text-white font-medium"
-            >
-              Tap to delete
-            </button>
-          </motion.div>
-        )}
-        {showCompleteAction && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            className={cn(
-              "absolute inset-0 rounded-lg flex items-center justify-start px-4 z-10",
-              todo.completed ? "bg-orange-500" : "bg-green-500"
-            )}
-          >
-            <span className="text-white font-medium">
-              {todo.completed ? "Mark as incomplete" : "Mark as complete"}
-            </span>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <motion.div
+      layout={!isDragging}
+      initial={!isDragging ? "hidden" : undefined}
+      animate={isDragging ? undefined : "visible"}
+      exit={!isDragging ? "exit" : undefined}
+      variants={!isDragging ? smoothTodoEntry : undefined}
+      transition={!isDragging ? { delay: staggerDelay } : undefined}
+      onHoverStart={() => setIsHovered(true)}
+      onHoverEnd={() => setIsHovered(false)}
+      className="relative"
+    >
 
       <motion.div
         whileHover={{ scale: 1.01 }}
@@ -233,7 +172,7 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
           </div>
 
           <AnimatePresence>
-            {(isHovered || showDeleteConfirm) && !isDragging && (
+            {isHovered && !isDragging && (
               <motion.div
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
