@@ -1,0 +1,84 @@
+---
+description: Optimized memory bank system for efficient AI context management
+alwaysApply: false
+---
+# Memory Bank System
+
+## Purpose
+Single source of truth for Project knowledge. Essential context for AI after session resets.
+
+**When to Use**: Always load `@memory-bank/CORE` for essential context. Use `@memory-bank/quick-reference/[topic]` for specific needs.
+
+## Optimized Memory Bank Structure
+
+Located at `/memory-bank/` in the project root:
+
+```
+memory-bank/
+├── CORE.md                         # Core project info, architecture, commands - ALWAYS LOAD
+├── context-index.md                # Navigation map and search guide
+├── quick-reference/                # Condensed summaries (20-30 lines each)
+│   ├── architecture-summary.md     # System design overview
+│   ├── patterns-summary.md         # Common code patterns
+│   └── api-patterns.md             # API integration patterns
+└── feature-implementations/        # Completed feature documentation
+    └── README.md                   # Index of implemented features
+```
+
+## Tiered Loading Strategy
+
+### Default Context (Always Load)
+1. **Load `@memory-bank/CORE`** - Essential 50-line context for all sessions
+2. **Reference `@memory-bank/context-index`** - Navigation map for additional context
+
+### Targeted Context Loading
+1. **Quick Reference**: Load `@memory-bank/quick-reference/[topic]` (20-30 lines)
+   - `architecture-summary.md` for system design questions
+   - `patterns-summary.md` for component and code patterns
+   - `api-patterns.md` for API integration and authentication
+
+### Context Selection Guide
+- **General Development**: `CORE.md` + relevant `quick-reference/[topic]`
+- **New Feature Planning**: `CORE.md` + `quick-reference/architecture-summary.md`
+- **Component Development**: `CORE.md` + `quick-reference/patterns-summary.md`
+- **API Integration**: `CORE.md` + `quick-reference/api-patterns.md`
+- **Deep Implementation**: Load specific `detailed/[file]` as needed
+
+## Workflow
+| Phase | Action | Output |
+|-------|--------|--------|
+| Start | Read relevant memory bank files | Context loaded |
+| Plan | Create `/planning/feature-name.md` | Feature breakdown |
+| Implement | Follow established patterns | Working code |
+| Update | Add new patterns to memory bank | Knowledge preserved |
+| Document | Create feature summary (essentials only) | Reusable patterns |
+
+## Content Guidelines
+- **Document "why"** not just "what"
+- **Include code examples** for complex patterns
+- **Cross-reference** instead of duplicating
+- **Keep explanations concise**, focus on implementation
+- **Update immediately** after changes
+
+## What to Document
+| Always | Include | Avoid |
+|--------|---------|--------|
+| New API patterns | Reusable patterns | Temporary states |
+| Schema changes | Error handling | Verbose explanations |
+| Auth implementations | Testing strategies | Code comments content |
+| Integrations | Performance optimizations | Business context details |
+| Domain expansions | Architecture decisions | Duplicate information |
+
+## Anti-Patterns
+- ❌ Maintaining context across sessions
+- ❌ Documenting temporary work states  
+- ❌ Duplicating information across files
+- ❌ Verbose explanations over implementation patterns
+- ❌ Committing planning files to repository
+
+## Quick Reference
+**Start any session**: Read memory bank files relevant to your work area
+**After implementation**: Update memory bank with new patterns
+**Feature complete**: Create concise feature summary with essential patterns only
+
+Remember: The optimized Memory Bank provides efficient context management while preserving comprehensive project knowledge. Always start fresh with `@memory-bank/CORE` and load additional context as needed.

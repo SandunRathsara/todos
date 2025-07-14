@@ -1,0 +1,35 @@
+---
+description: "Essential code quality and development standards"
+alwaysApply: true
+---
+
+# Essential Standards
+
+## TypeScript Essentials
+- Avoid `any`, use `unknown` when type is truly unknown
+- Use `interface` for extensible objects, `type` for unions/aliases
+- Export interfaces/types used across modules
+- Use strict TypeScript configuration
+- Implement proper null checking with optional chaining
+
+
+## Database Standards
+- Match foreign key types to referenced primary key types
+- Use consistent ID patterns (Int for internal, String for external)
+- Test schema compilation before deployment
+- Use Prisma relations correctly with proper typing
+- Include audit fields (createdAt, updatedAt, createdBy)
+
+
+## Error Handling
+- Use appropriate HTTP status codes (400, 401, 403, 404, 409, 500)
+- Never expose sensitive information in error messages
+- Use structured error responses with consistent format
+- Handle Prisma exceptions with proper mapping
+
+## Code Quality
+- Follow existing code patterns and naming conventions
+- Use meaningful variable and function names
+- Add comments for non-obvious business logic
+- Keep functions focused and testable
+- Maintain consistent formatting with project standards

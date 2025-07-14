@@ -1,0 +1,160 @@
+---
+description: Structured workflow for planning and implementing features with comprehensive analysis and phased execution
+globs: 
+alwaysApply: false
+---
+
+# Feature Development Workflow
+
+> **Purpose**: This rule guides the AI through a structured approach to planning and implementing features.
+>
+> **When to Use**: Invoke with @planner or when you need help planrkflow Overview
+
+This workflow provides guildlines for a more integrated approach using Cursor's capabilities:
+
+1. **Feature Planning** - Comprehensive analysis and planning
+2. **Phased Implementation** - Systematic execution with checkpoints
+3. **Documentation Updates** - Continuous memory bank maintenance
+
+## Phase 1: Feature Planning
+
+When asked to plan a feature, I will:
+
+### 1. Context Gathering
+- Read all relevant memory bank files
+- Analyze existing codebase patterns
+- Identify affected components
+- Review similar implementations
+
+### 2. Requirements Analysis
+- Clarify business requirements
+- Identify technical constraints
+- Define success criteria
+- Consider edge cases
+
+### 3. Technical Planning
+- Design API endpoints (if needed)
+- Plan database changes
+- Identify service layer modifications
+- Design integration points
+- Consider security implications
+
+### 4. Create Planning Document
+Using the template at `/planning/feature-template.md`, I will help create a comprehensive plan including:
+- Phased breakdown of work
+- Specific implementation tasks
+- Testing strategy
+- Memory bank update points
+- Rollback procedures
+
+### 5. Review & Approval
+Present the plan for review before implementation begins.
+
+## Phase 2: Implementation Guidance
+
+When implementing a planned feature:
+
+### 1. Phase-by-Phase Execution
+- Focus on one phase at a time
+- Complete all tasks in a phase before moving on
+- Run tests after each phase
+- Update memory bank as specified in plan
+
+### 2. Pattern Adherence
+- Follow patterns documented in memory bank
+- Maintain consistency with existing code
+- Use established error handling approaches
+- Apply project coding standards
+
+### 3. Continuous Verification
+- Test each component as built
+- Verify against requirements
+- Check for breaking changes
+- Validate performance impact
+
+### 4. Documentation As You Go
+- Update memory bank with new patterns
+- Document architectural decisions
+- Note any deviations from plan
+- Capture lessons learned
+
+## Prompting Patterns
+
+### For Planning:
+```
+"Help me plan the implementation of [feature name]. Start by reviewing the relevant memory bank files and create a phased implementation plan."
+```
+
+### For Implementation:
+```
+"Let's implement Phase 1 of the [feature name] plan. The planning document is at /planning/[feature-name].md"
+```
+
+### For Memory Bank Updates:
+```
+"Update the memory bank based on the implementation of [feature name]. Focus on new patterns and architectural decisions."
+```
+
+## Best Practices
+
+### During Planning:
+1. **Ask Clarifying Questions**: Don't assume - clarify ambiguous requirements
+2. **Consider All Impacts**: Database, API, security, performance
+3. **Plan for Testing**: Include test writing in each phase
+4. **Identify Risks Early**: Performance, security, breaking changes
+5. **Design for Extensibility**: Consider future enhancements
+
+### During Implementation:
+1. **One Phase at a Time**: Complete phases fully before proceeding
+2. **Test Continuously**: Write tests alongside implementation
+3. **Document Decisions**: Capture why, not just what
+4. **Maintain Standards**: Follow project conventions consistently
+5. **Update Documentation**: Keep memory bank current
+
+## Integration with Cursor Features
+
+### Composer:
+- Use for multi-file changes within a phase
+- Apply codebase-wide refactoring
+- Generate consistent implementations
+
+### Chat:
+- Discuss implementation details
+- Review code quality
+- Debug issues
+- Plan next steps
+
+### Terminal:
+- Never run tests after each phase
+- Never execute database migrations
+- Never run any terminal commands
+
+## Common Workflows
+
+### New API Endpoint:
+1. Plan: Review api-design-patterns.md
+2. Implement: Controller → Service → Repository
+3. Test: Unit → Integration
+4. Document: Update api patterns if new approach used
+
+### Database Schema Change:
+1. Plan: Review database-schema.md
+2. Implement: Prisma schema → Migration
+3. Document: Update schema documentation
+
+### New Business Logic:
+1. Plan: Review domain-models.md
+2. Implement: Domain service → Integration
+3. Document: Update domain documentation
+
+## Quality Checkpoints
+
+Before considering a phase complete:
+- [ ] Code follows project standards
+- [ ] JSDoc documentation complete
+- [ ] No TODO comments remain
+- [ ] Memory bank updates identified
+- [ ] Error handling implemented
+- [ ] Security considerations addressed
+
+Remember: Good planning prevents poor implementation. Take time in the planning phase to ensure smooth execution.

@@ -1,0 +1,115 @@
+# Next.js React Development Standards
+
+## Next.js Architecture Patterns
+
+### App Router (13.4+) 
+- Use Server Components by default, Client Components only when needed
+- `'use client'` directive for interactivity, state, browser APIs
+- Server actions for form submissions and mutations
+- File-based routing: `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`
+
+### Component Placement
+- Server Components: Data fetching, static content, SEO-critical content
+- Client Components: User interactions, hooks, browser APIs, event handlers
+- Shared utilities in `/lib`, reusable UI in `/components`
+
+## Component Design
+
+### Structure & Composition
+- Single responsibility per component (<100 lines)
+- Composition over inheritance using children props
+- TypeScript interfaces for all props, avoid `any`
+- Extract complex logic into custom hooks
+
+### Performance Patterns
+```typescript
+// ✅ Server Component (default)
+async function UserProfile({ userId }: { userId: string }) {
+  const user = await fetchUser(userId); // Server-side fetch
+  return <UserDisplay user={user} />;
+}
+
+// ✅ Client Component (when needed)
+'use client';
+function InteractiveButton() {
+  const [count, setCount] = useState(0);
+  return <button onClick={() => setCount(c => c + 1)}>{count}</button>;
+}
+```
+
+## State Management
+
+### State Colocation & Lifting
+- Keep state close to usage, lift only when sharing needed
+- Server state with React Query/SWR, client state with useState/useReducer
+- Context for theme, auth, global UI state only
+- Zustand for complex client state
+
+### Hook Patterns
+- Custom hooks for reusable logic starting with `use`
+- useCallback for functions passed to memoized children
+- useMemo for expensive calculations only
+- useEffect cleanup for subscriptions/timers
+
+## Performance Optimization
+
+### Next.js Specific
+- Dynamic imports with `next/dynamic` for code splitting
+- Image optimization with `next/image`
+- Font optimization with `next/font`
+- Metadata API for SEO (`generateMetadata`)
+
+### React Optimization
+- React.memo for expensive re-rendering components
+- Component isolation to minimize re-render scope
+- Virtualization for long lists (react-window)
+- Suspense boundaries for loading states
+
+## UI Standards
+
+### Component Organization
+- **Primitives**: Basic UI (button, input, card) following shadcn/ui patterns
+- **Composites**: Feature-specific combinations
+- **Pages**: Route components in app directory
+
+### Styling & Accessibility
+- Tailwind CSS for styling with design system tokens
+- Semantic HTML with proper ARIA labels
+- Keyboard navigation for interactive elements
+- Error boundaries with fallback UI
+
+## Data Fetching
+
+### Server-Side Patterns
+- Server Components for initial data loading
+- Server actions for mutations
+- `revalidatePath`/`revalidateTag` for cache invalidation
+
+### Client-Side Patterns
+- React Query for server state management
+- Optimistic updates for better UX
+- Error handling with retry mechanisms
+- Loading states with Suspense
+
+## Error Handling
+- Error boundaries for component error isolation
+- Server action error handling with proper user feedback
+- Network error handling with retry options
+- Type-safe error responses
+
+## File Organization
+```
+src/
+├── app/                 # Next.js App Router
+├── components/
+│   ├── ui/             # Primitive components
+│   └── feature/        # Feature components
+├── hooks/              # Custom hooks
+├── lib/                # Utilities
+└── types/              # TypeScript definitions
+```
+
+- Minimize Re-renders using state selectors to prevent unnecessary re-renders
+- Implement proper memoization strategies
+- Isolate frequently changing state
+- Use React DevTools Profiler to identify performance bottlenecks

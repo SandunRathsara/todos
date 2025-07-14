@@ -1,0 +1,38 @@
+---
+description: "Essential anti-hallucination and core architecture patterns"
+alwaysApply: true
+---
+
+# Core Standards
+
+## Anti-Hallucination
+- Never invent nonexistent functions/APIs/libraries
+- Verify all references exist in codebase before using
+- Ask for clarification vs making assumptions
+- Test assumptions against actual file contents
+
+## Architecture Essentials
+- Follow SOLID principles and separation of concerns
+- Maintain clean architecture layers (controller → service → repository)
+- Keep files ≤500 lines, functions ≤50 lines
+- Organize code by feature/domain, not by technical layer
+- Use dependency injection properly with NestJS decorators
+
+## Domain-Driven Design
+- Evidence management entities: Evidence, Event, Subject, User, Perusal
+- Investigation workflows use XState for state management
+- Chain of custody maintained through audit trails
+- Role-based access control with Keycloak integration
+
+## File Organization
+- Controllers handle HTTP requests only
+- Services contain business logic
+- Repositories handle data access via Prisma
+- DTOs define request/response shapes with validation
+- Interfaces define contracts between layers
+
+## Quality Gates
+- All changes must pass: lint, typecheck, tests, build
+- Use pnpm for package management, zsh for shell commands
+- Follow existing code patterns and naming conventions
+- Handle all error cases with appropriate exceptions
