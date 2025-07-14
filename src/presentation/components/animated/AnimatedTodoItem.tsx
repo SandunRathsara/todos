@@ -38,7 +38,7 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
   const [showCompleteAction, setShowCompleteAction] = useState(false);
   const controls = useAnimation();
   
-  const { bind, x } = useSwipeGesture({
+  const { x } = useSwipeGesture({
     threshold: 100,
     onSwipeLeft: () => {
       hapticFeedback.medium();
@@ -86,46 +86,22 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
     }).then(() => onDelete(todo.id));
   };
 
-  const itemVariants = {
-    hidden: {
-      opacity: 0,
-      x: 50,
-      scale: 0.9,
-    },
-    visible: {
-      opacity: 1,
-      x: 0,
-      scale: 1,
-      transition: {
-        type: "spring" as const,
-        stiffness: 180,
-        damping: 30,
-        delay: index * 0.05,
-      },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.8,
-      filter: 'blur(10px)',
-      transition: {
-        duration: 0.3,
-      },
-    },
-  };
+  // Use standardized animation with custom delay for staggering
+  const staggerDelay = index * 0.05;
 
   return (
-    <motion.div
-      layout={!isDragging}
-      initial={!isDragging ? "hidden" : undefined}
-      animate={isDragging ? undefined : "visible"}
-      exit={!isDragging ? "exit" : undefined}
-      variants={!isDragging ? itemVariants : undefined}
-      custom={index}
-      style={{ x: isDragging ? 0 : x, touchAction: 'pan-y' }}
-      onHoverStart={() => setIsHovered(true)}
-      onHoverEnd={() => setIsHovered(false)}
-      className="relative"
-    >
+          <motion.div
+        layout={!isDragging}
+        initial={!isDragging ? "hidden" : undefined}
+        animate={isDragging ? undefined : "visible"}
+        exit={!isDragging ? "exit" : undefined}
+        variants={!isDragging ? smoothTodoEntry : undefined}
+        transition={!isDragging ? { delay: staggerDelay } : undefined}
+        style={{ x: isDragging ? 0 : x, touchAction: 'pan-y' }}
+        onHoverStart={() => setIsHovered(true)}
+        onHoverEnd={() => setIsHovered(false)}
+        className="relative"
+      >
       <AnimatePresence>
         {showDeleteConfirm && (
           <motion.div

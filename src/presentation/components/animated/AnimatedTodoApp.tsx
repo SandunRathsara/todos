@@ -184,6 +184,11 @@ export const AnimatedTodoApp: React.FC = () => {
       >
         <TodoForm 
           onSubmit={handleFormSubmit}
+          initialValues={editingTodo ? {
+            title: editingTodo.title,
+            description: editingTodo.description || '',
+            tags: editingTodo.tags
+          } : undefined}
         />
       </AnimatedModal>
       

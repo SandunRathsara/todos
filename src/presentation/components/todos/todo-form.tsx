@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -11,16 +11,21 @@ import { CreateTodoData } from '@/presentation/hooks/use-todos';
 const todoFormSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200, 'Title must be less than 200 characters'),
   description: z.string().max(1000, 'Description must be less than 1000 characters'),
-  tags: z.array(z.string()).default([])
+  tags: z.array(z.string())
 });
 
 type TodoFormValues = z.infer<typeof todoFormSchema>;
 
 interface TodoFormProps {
   onSubmit: (data: CreateTodoData) => Promise<void>;
+  initialValues?: {
+    title: string;
+    description: string;
+    tags: string[];
+  };
 }
 
-export const TodoForm: React.FC<TodoFormProps> = ({ onSubmit }) => {
+export const TodoForm: React.FC<TodoFormProps> = ({ onSubmit, initialValues }) => {
   const [tagInput, setTagInput] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   
@@ -37,6 +42,25 @@ export const TodoForm: React.FC<TodoFormProps> = ({ onSubmit }) => {
       tags: []
     }
   });
+
+  // Populate form when initialValues are provided (for editing)
+  useEffect(() => {
+    if (initialValues) {
+      reset({
+        title: initialValues.title,
+        description: initialValues.description,
+        tags: initialValues.tags
+      });
+      setTags(initialValues.tags);
+    } else {
+      reset({
+        title: '',
+        description: '',
+        tags: []
+      });
+      setTags([]);
+    }
+  }, [initialValues, reset]);
   
   const handleFormSubmit = async (values: TodoFormValues) => {
     try {
