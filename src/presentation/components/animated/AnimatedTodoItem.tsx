@@ -217,34 +217,36 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
               )}
             </AnimatePresence>
 
-            {/* Prominent drag handle */}
-            <motion.div
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.95 }}
-              transition={smoothInteraction}
-              className={cn(
-                "p-2 rounded-md cursor-grab active:cursor-grabbing",
-                "text-gray-400 hover:text-gray-600 hover:bg-gray-100",
-                "transition-all duration-200",
-                "border border-transparent hover:border-gray-200",
-                isDragging && "bg-gray-100 border-gray-300 text-gray-600"
-              )}
-              style={{ touchAction: 'none' }}
-              data-drag-handle="true"
-              {...(dragHandleProps && {
-                onPointerDown: dragHandleProps.onPointerDown,
-                onKeyDown: dragHandleProps.onKeyDown,
-                onMouseDown: dragHandleProps.onMouseDown,
-                onTouchStart: dragHandleProps.onTouchStart,
-                tabIndex: dragHandleProps.tabIndex,
-                role: dragHandleProps.role,
-                'aria-describedby': dragHandleProps['aria-describedby'],
-                'aria-pressed': dragHandleProps['aria-pressed'],
-                'aria-roledescription': dragHandleProps['aria-roledescription']
-              })}
-            >
-              <GripVertical className="h-5 w-5" />
-            </motion.div>
+            {/* Prominent drag handle - only show for active todos */}
+            {!todo.completed && (
+              <motion.div
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.95 }}
+                transition={smoothInteraction}
+                className={cn(
+                  "p-2 rounded-md cursor-grab active:cursor-grabbing",
+                  "text-gray-400 hover:text-gray-600 hover:bg-gray-100",
+                  "transition-all duration-200",
+                  "border border-transparent hover:border-gray-200",
+                  isDragging && "bg-gray-100 border-gray-300 text-gray-600"
+                )}
+                style={{ touchAction: 'none' }}
+                data-drag-handle="true"
+                {...(dragHandleProps && {
+                  onPointerDown: dragHandleProps.onPointerDown,
+                  onKeyDown: dragHandleProps.onKeyDown,
+                  onMouseDown: dragHandleProps.onMouseDown,
+                  onTouchStart: dragHandleProps.onTouchStart,
+                  tabIndex: dragHandleProps.tabIndex,
+                  role: dragHandleProps.role,
+                  'aria-describedby': dragHandleProps['aria-describedby'],
+                  'aria-pressed': dragHandleProps['aria-pressed'],
+                  'aria-roledescription': dragHandleProps['aria-roledescription']
+                })}
+              >
+                <GripVertical className="h-5 w-5" />
+              </motion.div>
+            )}
           </div>
         </div>
       </motion.div>

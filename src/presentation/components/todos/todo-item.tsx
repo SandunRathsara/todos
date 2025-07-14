@@ -70,12 +70,14 @@ export const TodoItem: React.FC<TodoItemProps> = ({
   return (
     <div className={`bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow ${todo.completed ? 'opacity-60' : ''}`}>
       <div className="flex items-start gap-3 p-4">
-        <div
-          {...dragHandleProps}
-          className="mt-1 cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600"
-        >
-          <GripVertical className="w-5 h-5" />
-        </div>
+        {!todo.completed && (
+          <div
+            {...dragHandleProps}
+            className="mt-1 cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600"
+          >
+            <GripVertical className="w-5 h-5" />
+          </div>
+        )}
         
         <button
           onClick={() => onToggle(todo.id, !todo.completed)}
