@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence, useAnimation } from 'framer-motion';
-import { Check, Edit2, Trash2 } from 'lucide-react';
+import { Check, Edit2, Trash2, GripVertical } from 'lucide-react';
 import { cn } from '@/presentation/lib/transitions';
 import { smoothTodoEntry, smoothInteraction, ultraSmoothSpring } from '@/presentation/lib/animations';
 
@@ -126,10 +126,9 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
             </motion.button>
           </div>
 
-          {/* Draggable content area */}
+          {/* Content area - no longer draggable */}
           <div 
-            className="flex-1 min-w-0 select-none cursor-grab active:cursor-grabbing"
-            {...dragHandleProps}
+            className="flex-1 min-w-0 cursor-pointer"
             onClick={() => onEdit(todo)}
           >
             <motion.h3
@@ -157,7 +156,9 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
               </motion.p>
             )}
 
-            {todo.tags.length > 0 && todo.tags.map((tag) => (
+            {todo.tags.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1">
+                {todo.tags.map((tag) => (
                   <span
                     key={tag}
                     className={cn(
@@ -169,48 +170,82 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
                     {tag}
                   </span>
                 ))}
+              </div>
+            )}
           </div>
 
-          <AnimatePresence>
-            {isHovered && !isDragging && (
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                className="flex items-center gap-1"
-              >
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={smoothInteraction}
-                  onClick={() => onEdit(todo)}
-                  className={cn(
-                    "p-1.5 rounded-md",
-                    "text-gray-500 hover:text-gray-700",
-                    "hover:bg-gray-100",
-                    "transition-all duration-200"
-                  )}
+          {/* Action buttons and drag handle container */}
+          <div className="flex items-center gap-1">
+            <AnimatePresence>
+              {isHovered && !isDragging && (
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 20 }}
+                  className="flex items-center gap-1"
                 >
-                  <Edit2 className="h-4 w-4" />
-                </motion.button>
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={smoothInteraction}
+                    onClick={() => onEdit(todo)}
+                    className={cn(
+                      "p-1.5 rounded-md",
+                      "text-gray-500 hover:text-gray-700",
+                      "hover:bg-gray-100",
+                      "transition-all duration-200"
+                    )}
+                  >
+                    <Edit2 className="h-4 w-4" />
+                  </motion.button>
 
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={smoothInteraction}
-                  onClick={handleDelete}
-                  className={cn(
-                    "p-1.5 rounded-md",
-                    "text-gray-500 hover:text-red-600",
-                    "hover:bg-red-50",
-                    "transition-all duration-200"
-                  )}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </motion.button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={smoothInteraction}
+                    onClick={handleDelete}
+                    className={cn(
+                      "p-1.5 rounded-md",
+                      "text-gray-500 hover:text-red-600",
+                      "hover:bg-red-50",
+                      "transition-all duration-200"
+                    )}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </motion.button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Prominent drag handle */}
+            <motion.div
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.95 }}
+              transition={smoothInteraction}
+              className={cn(
+                "p-2 rounded-md cursor-grab active:cursor-grabbing",
+                "text-gray-400 hover:text-gray-600 hover:bg-gray-100",
+                "transition-all duration-200",
+                "border border-transparent hover:border-gray-200",
+                isDragging && "bg-gray-100 border-gray-300 text-gray-600"
+              )}
+              style={{ touchAction: 'none' }}
+              data-drag-handle="true"
+              {...(dragHandleProps && {
+                onPointerDown: dragHandleProps.onPointerDown,
+                onKeyDown: dragHandleProps.onKeyDown,
+                onMouseDown: dragHandleProps.onMouseDown,
+                onTouchStart: dragHandleProps.onTouchStart,
+                tabIndex: dragHandleProps.tabIndex,
+                role: dragHandleProps.role,
+                'aria-describedby': dragHandleProps['aria-describedby'],
+                'aria-pressed': dragHandleProps['aria-pressed'],
+                'aria-roledescription': dragHandleProps['aria-roledescription']
+              })}
+            >
+              <GripVertical className="h-5 w-5" />
+            </motion.div>
+          </div>
         </div>
       </motion.div>
     </motion.div>

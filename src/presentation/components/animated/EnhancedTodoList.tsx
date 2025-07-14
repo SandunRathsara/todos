@@ -40,6 +40,7 @@ interface EnhancedTodoListProps {
   onEdit: (todo: Todo) => void;
   onDelete: (id: string) => void;
   onReorder: (todoIds: string[]) => void;
+  onDragStateChange?: (isDragging: boolean) => void;
   emptyStateMessage?: string;
 }
 
@@ -50,6 +51,7 @@ export const EnhancedTodoList: React.FC<EnhancedTodoListProps> = ({
   onEdit,
   onDelete,
   onReorder,
+  onDragStateChange,
   emptyStateMessage = "No todos yet. Create your first one!",
 }) => {
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -76,11 +78,13 @@ export const EnhancedTodoList: React.FC<EnhancedTodoListProps> = ({
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(event.active.id as string);
+    onDragStateChange?.(true);
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveId(null);
+    onDragStateChange?.(false);
 
     if (!over || active.id === over.id) {
       return;

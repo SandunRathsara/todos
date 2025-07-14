@@ -27,6 +27,7 @@ interface Todo {
 export const AnimatedTodoApp: React.FC = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   
   const {
     todos,
@@ -100,7 +101,7 @@ export const AnimatedTodoApp: React.FC = () => {
     <AuroraBackground className="min-h-screen">
       <GridPattern className="opacity-50" />
       
-      <PullToRefresh onRefresh={handleRefresh} className="min-h-screen">
+      <PullToRefresh onRefresh={handleRefresh} disabled={isDragging} className="min-h-screen">
         <div className="max-w-2xl mx-auto p-4 pt-8">
           <motion.div
             variants={fadeInUp}
@@ -172,6 +173,7 @@ export const AnimatedTodoApp: React.FC = () => {
               onEdit={handleEdit}
               onDelete={deleteTodo}
               onReorder={reorderTodos}
+              onDragStateChange={setIsDragging}
             />
           </motion.div>
         </div>

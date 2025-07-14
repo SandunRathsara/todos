@@ -9,6 +9,7 @@ interface PullToRefreshProps {
   children: React.ReactNode;
   threshold?: number;
   className?: string;
+  disabled?: boolean;
 }
 
 export const PullToRefresh: React.FC<PullToRefreshProps> = ({
@@ -16,8 +17,9 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({
   children,
   threshold = 150,
   className,
+  disabled = false,
 }) => {
-  const { bind, y, isRefreshing } = usePullToRefresh(onRefresh, threshold);
+  const { bind, y, isRefreshing } = usePullToRefresh(onRefresh, threshold, disabled);
   
   const pullProgress = useTransform(y, [0, threshold], [0, 1]);
   const iconRotation = useTransform(y, [0, threshold, threshold * 2], [0, 180, 360]);
