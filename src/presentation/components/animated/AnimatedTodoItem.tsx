@@ -10,7 +10,7 @@ interface Todo {
   description?: string;
   completed: boolean;
   tags: string[];
-  order: number;
+  priority: number;
 }
 
 interface AnimatedTodoItemProps {
@@ -93,7 +93,7 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
       x: 0,
       scale: 1,
       transition: {
-        type: 'spring',
+        type: "spring" as const,
         stiffness: 100,
         damping: 15,
         delay: index * 0.05,
@@ -121,7 +121,6 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
       className="relative"
-      {...(!isDragging ? bind() : {})}
     >
       <AnimatePresence>
         {showDeleteConfirm && (

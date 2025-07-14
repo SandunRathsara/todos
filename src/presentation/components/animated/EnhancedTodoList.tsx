@@ -30,7 +30,7 @@ interface Todo {
   description?: string;
   completed: boolean;
   tags: string[];
-  order: number;
+  priority: number;
 }
 
 interface EnhancedTodoListProps {

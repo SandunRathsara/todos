@@ -85,7 +85,7 @@ export const MagneticFAB: React.FC<MagneticFABProps> = ({
       opacity: 1,
       y: -(i + 1) * 65,
       transition: {
-        type: 'spring',
+        type: "spring" as const,
         stiffness: 300,
         damping: 20,
         delay: i * 0.05,
@@ -181,7 +181,7 @@ export const MagneticFAB: React.FC<MagneticFABProps> = ({
         
         <motion.div
           animate={{ rotate: isExpanded ? 45 : 0 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+          transition={{ type: "spring" as const, stiffness: 300, damping: 20 }}
           className="relative z-10"
         >
           <Plus className="h-6 w-6" />

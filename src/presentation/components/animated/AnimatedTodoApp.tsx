@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { useTodos } from '@/presentation/hooks/use-todos';
+import { useTodos, CreateTodoData } from '@/presentation/hooks/use-todos';
 import { TodoForm } from '../todos/todo-form';
 import { EnhancedTodoList } from './EnhancedTodoList';
 import { AnimatedModal } from './AnimatedModal';
@@ -21,7 +21,7 @@ interface Todo {
   description?: string;
   completed: boolean;
   tags: string[];
-  order: number;
+  priority: number;
 }
 
 export const AnimatedTodoApp: React.FC = () => {
@@ -59,7 +59,7 @@ export const AnimatedTodoApp: React.FC = () => {
 
   const handleFormSubmit = async (data: CreateTodoData) => {
     if (editingTodo) {
-      await updateTodo(editingTodo.id.value, data);
+      await updateTodo(editingTodo.id, data);
       setEditingTodo(null);
     } else {
       await createTodo(data);
@@ -180,11 +180,6 @@ export const AnimatedTodoApp: React.FC = () => {
         title={editingTodo ? "Edit Task" : "Create New Task"}
       >
         <TodoForm 
-          initialData={editingTodo ? {
-            title: editingTodo.title,
-            description: editingTodo.description || '',
-            tags: editingTodo.tags
-          } : undefined}
           onSubmit={handleFormSubmit}
         />
       </AnimatedModal>

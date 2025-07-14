@@ -21,7 +21,7 @@ export const easeOutExpo = [0.19, 1, 0.22, 1];
 export const easeInOutQuart = [0.77, 0, 0.175, 1];
 
 export const layoutTransition = {
-  type: 'spring',
+  type: "spring" as const,
   stiffness: 300,
   damping: 30,
 };
@@ -48,7 +48,7 @@ export const modalTransition = {
     animate: { scale: 1, opacity: 1 },
     exit: { scale: 0.9, opacity: 0 },
     transition: {
-      type: 'spring',
+      type: "spring" as const,
       stiffness: 300,
       damping: 25,
     },
@@ -58,7 +58,7 @@ export const modalTransition = {
     animate: { y: 0 },
     exit: { y: '100%' },
     transition: {
-      type: 'spring',
+      type: "spring" as const,
       stiffness: 300,
       damping: 30,
     },
