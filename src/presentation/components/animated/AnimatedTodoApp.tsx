@@ -13,7 +13,7 @@ import { GridPattern } from '../effects/BackgroundBeams';
 import { FilterTabs } from '../todos/filter-tabs';
 import { Plus, Sparkles } from 'lucide-react';
 import { cn } from '@/presentation/lib/transitions';
-import { fadeInUp } from '@/presentation/lib/animations';
+import { fadeInUp, smoothSpring } from '@/presentation/lib/animations';
 
 interface Todo {
   id: string;
@@ -111,7 +111,10 @@ export const AnimatedTodoApp: React.FC = () => {
             <motion.div
               initial={{ scale: 0, rotate: -180 }}
               animate={{ scale: 1, rotate: 0 }}
-              transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
+              transition={{ 
+                ...smoothSpring,
+                delay: 0.2 
+              }}
               className="inline-flex items-center gap-2 mb-2"
             >
               <Sparkles className="w-8 h-8 text-blue-500" />
@@ -145,8 +148,8 @@ export const AnimatedTodoApp: React.FC = () => {
               />
               
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => setIsFormOpen(true)}
                 className={cn(
                   "hidden sm:flex items-center gap-2",

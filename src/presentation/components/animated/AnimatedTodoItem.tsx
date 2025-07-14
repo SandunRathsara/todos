@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useAnimation } from 'framer-motion';
 import { Check, Edit2, Trash2 } from 'lucide-react';
 import { cn } from '@/presentation/lib/transitions';
 import { useSwipeGesture, hapticFeedback } from '@/presentation/lib/gestures';
+import { smoothTodoEntry, smoothInteraction, ultraSmoothSpring } from '@/presentation/lib/animations';
 
 interface Todo {
   id: string;
@@ -64,8 +65,11 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
     
     if (!todo.completed) {
       controls.start({
-        scale: [1, 1.1, 1],
-        transition: { duration: 0.3 },
+        scale: [1, 1.05, 1],
+        transition: { 
+          duration: 0.4,
+          ease: 'easeOut',
+        },
       });
     }
     
@@ -94,8 +98,8 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
       scale: 1,
       transition: {
         type: "spring" as const,
-        stiffness: 100,
-        damping: 15,
+        stiffness: 180,
+        damping: 30,
         delay: index * 0.05,
       },
     },
@@ -156,9 +160,9 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
       </AnimatePresence>
 
       <motion.div
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
-        transition={{ type: "spring", stiffness: 400, damping: 17 }}
+        whileHover={{ scale: 1.01 }}
+        whileTap={{ scale: 0.99 }}
+        transition={smoothInteraction}
         className={cn(
           "group relative bg-white rounded-lg shadow-sm",
           "border border-gray-200 p-4",
@@ -174,9 +178,9 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
           <div className="flex-shrink-0">
             <motion.button
               type="button"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              transition={{ type: "spring", stiffness: 400, damping: 17 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              transition={smoothInteraction}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -197,7 +201,7 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
                     initial={{ scale: 0, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0, opacity: 0 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                    transition={ultraSmoothSpring}
                     className="absolute inset-0 flex items-center justify-center"
                   >
                     <Check className="h-3 w-3 text-white" />
@@ -238,35 +242,18 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
               </motion.p>
             )}
 
-            {todo.tags.length > 0 && (
-              <motion.div
-                layout
-                className="mt-2 flex flex-wrap gap-1"
-              >
-                {todo.tags.map((tag, tagIndex) => (
-                  <motion.span
+            {todo.tags.length > 0 && todo.tags.map((tag) => (
+                  <span
                     key={tag}
-                    initial={{ scale: 0, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ 
-                      delay: tagIndex * 0.05,
-                      type: "spring",
-                      stiffness: 400,
-                      damping: 17
-                    }}
-                    whileHover={{ scale: 1.02 }}
                     className={cn(
                       "inline-flex items-center px-2 py-1",
                       "text-xs font-medium rounded-full",
-                      "bg-gray-100 text-gray-700",
-                      "transition-all duration-200"
+                      "bg-gray-100 text-gray-700"
                     )}
                   >
                     {tag}
-                  </motion.span>
+                  </span>
                 ))}
-              </motion.div>
-            )}
           </div>
 
           <AnimatePresence>
@@ -278,9 +265,9 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
                 className="flex items-center gap-1"
               >
                 <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={smoothInteraction}
                   onClick={() => onEdit(todo)}
                   className={cn(
                     "p-1.5 rounded-md",
@@ -293,9 +280,9 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
                 </motion.button>
 
                 <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={smoothInteraction}
                   onClick={handleDelete}
                   className={cn(
                     "p-1.5 rounded-md",

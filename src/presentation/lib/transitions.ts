@@ -49,8 +49,8 @@ export const modalTransition = {
     exit: { scale: 0.9, opacity: 0 },
     transition: {
       type: "spring" as const,
-      stiffness: 300,
-      damping: 25,
+      stiffness: 200,
+      damping: 30,
     },
   },
   mobile: {
@@ -59,8 +59,8 @@ export const modalTransition = {
     exit: { y: '100%' },
     transition: {
       type: "spring" as const,
-      stiffness: 300,
-      damping: 30,
+      stiffness: 250,
+      damping: 35,
     },
   },
 };

@@ -21,7 +21,7 @@ import { AnimatedTodoItem } from './AnimatedTodoItem';
 import { CelebrationEffect, useConfetti } from '../effects/CelebrationEffect';
 import { ShimmerLoader } from '../effects/ShimmerLoader';
 import { SortableAnimatedTodoItem } from './SortableAnimatedTodoItem';
-import { staggerChildren } from '@/presentation/lib/animations';
+import { staggerChildren, smoothSpring } from '@/presentation/lib/animations';
 import { FileX } from 'lucide-react';
 
 interface Todo {
@@ -113,7 +113,10 @@ export const EnhancedTodoList: React.FC<EnhancedTodoListProps> = ({
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
-          transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+          transition={{ 
+            delay: 0.2, 
+            ...smoothSpring,
+          }}
           className="mb-4"
         >
           <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center">
