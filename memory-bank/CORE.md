@@ -25,7 +25,7 @@ pnpm lint             # Run ESLint
 
 ## Key Patterns
 - **Entities**: Rich domain models with business logic (Todo extends AggregateRoot)
-- **Value Objects**: Type-safe domain primitives (TodoId, Title, Description, etc.)
+- **Value Objects**: Type-safe domain primitives (TodoId, Title, Description, CompletedAt, etc.)
 - **Commands**: Mutations via CommandBus (CreateTodoCommand, UpdateTodoCommand)
 - **Queries**: Reads via QueryBus (GetTodosQuery, GetTodoByIdQuery)
 - **Repository**: Data access abstraction (LocalStorageTodoRepository)
@@ -41,6 +41,7 @@ pnpm lint             # Run ESLint
 ## Features Implemented
 ✅ CRUD operations ✅ Drag-drop reordering ✅ Tag management ✅ Filtering
 ✅ Local storage ✅ Responsive design ✅ Form validation ✅ Optimistic UI
+✅ **Completion time tracking** ✅ Date-grouped completed todos ✅ Animated UI
 
 ## Quick Start Context
 Load `@memory-bank/quick-reference/architecture-summary.md` for system design questions

@@ -10,7 +10,7 @@
 
 ### Core Patterns
 - **Aggregate Root**: `Todo extends AggregateRoot<TodoId>` - encapsulates business logic
-- **Value Objects**: `TodoId`, `Title`, `Description`, `Priority`, `Tag` - type-safe primitives
+- **Value Objects**: `TodoId`, `Title`, `Description`, `Priority`, `Tag`, `CompletedAt` - type-safe primitives
 - **Repository Pattern**: Interface in domain, implementation in infrastructure
 - **Command/Query Separation**: Mutations via commands, reads via queries
 - **Domain Events**: Emitted from aggregates, handled by event bus
