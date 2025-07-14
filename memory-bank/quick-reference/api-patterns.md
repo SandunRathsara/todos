@@ -1,46 +1,35 @@
 # API Integration Patterns - Quick Reference
 
 ## Current State
-- **Client-side only**: No API routes implemented
 - **Persistence**: localStorage via Repository pattern
-- **Authentication**: Rate limiting only (no real auth)
-- **Security**: Input validation, XSS protection
+- **Security**: Input validation, XSS protection, rate limiting
+- **Ready for API**: Repository abstraction enables seamless migration
 
-## Future API Integration Patterns
-
-### Repository API Pattern
+## API Migration Pattern
 ```typescript
-// Extend existing repository interface
+// Step 1: Create API repository implementation
 export class ApiTodoRepository implements TodoRepository {
   async findAll(): Promise<Todo[]> {
-    const response = await fetch('/api/todos');
-    const dtos = await response.json();
-    return dtos.map(dto => Todo.fromDTO(dto));
+    const response = await fetch('/api/todos', { headers: { Authorization: `Bearer ${token}` }});
+    return (await response.json()).map(dto => Todo.fromDTO(dto));
+  }
+  async save(todo: Todo): Promise<void> {
+    await fetch('/api/todos', { method: 'POST', body: JSON.stringify(todo.toDTO()) });
   }
 }
+
+// Step 2: Update container binding
+container.bind(TodoRepository).to(ApiTodoRepository); // instead of LocalStorageTodoRepository
 ```
 
-### Command Handler API Pattern
-```typescript
-export class CreateTodoHandler {
-  async execute(command: CreateTodoCommand): Promise<TodoDTO> {
-    // Domain logic stays the same
-    const todo = Todo.create(params);
-    await this.todoRepository.save(todo); // Now calls API
-    // Events and response handling unchanged
-  }
-}
-```
+## Authentication Ready
+- **Domain**: `UserId` value object exists
+- **Repository**: Can add permission checks to methods
+- **Handlers**: Business logic unchanged
 
-### Authentication Integration
-- **Keycloak ready**: Domain has `UserId` value object
-- **Role-based access**: Repository methods can check permissions
-- **Token handling**: Add to infrastructure layer, not domain
+## Migration Benefits
+- **Zero domain changes**: All business logic preserved
+- **Zero handler changes**: Command/query handlers unchanged  
+- **Seamless switch**: Change one container binding
 
-### Migration Strategy
-1. Add API repository implementation
-2. Update container to use API repository
-3. Add authentication middleware
-4. All domain and application logic remains unchanged
-
-**Rule**: Repository pattern enables seamless API migration without changing business logic 
+**Rule**: Repository pattern enables API migration without touching domain/application layers 
