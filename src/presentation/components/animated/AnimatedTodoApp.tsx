@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { TodoDTO } from '@/domain/todo/todo.dto';
 import { useTodos, CreateTodoData } from '@/presentation/hooks/use-todos';
 import { TodoForm } from '../todos/todo-form';
 import { EnhancedTodoList } from './EnhancedTodoList';
@@ -15,18 +16,9 @@ import { Plus, Sparkles } from 'lucide-react';
 import { cn } from '@/presentation/lib/transitions';
 import { fadeInUp, smoothSpring } from '@/presentation/lib/animations';
 
-interface Todo {
-  id: string;
-  title: string;
-  description?: string;
-  completed: boolean;
-  tags: string[];
-  priority: number;
-}
-
 export const AnimatedTodoApp: React.FC = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
+  const [editingTodo, setEditingTodo] = useState<TodoDTO | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   
   const {
@@ -53,7 +45,7 @@ export const AnimatedTodoApp: React.FC = () => {
     await refresh();
   };
 
-  const handleEdit = (todo: Todo) => {
+  const handleEdit = (todo: TodoDTO) => {
     setEditingTodo(todo);
     setIsFormOpen(true);
   };

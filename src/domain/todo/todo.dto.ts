@@ -3,6 +3,7 @@ export interface TodoDTO {
   title: string;
   description: string;
   completed: boolean;
+  completedAt: Date | null;
   tags: string[];
   priority: number;
   createdAt: Date;

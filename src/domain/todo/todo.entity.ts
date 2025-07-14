@@ -1,5 +1,5 @@
 import { AggregateRoot } from '@/domain/shared/aggregate-root';
-import { TodoId, Title, Description, Priority, Tag, UserId } from './value-objects';
+import { TodoId, Title, Description, Priority, Tag, UserId, CompletedAt } from './value-objects';
 import { TodoCreatedEvent, TodoCompletedEvent } from './events';
 import { TodoDTO } from './todo.dto';
 
@@ -7,6 +7,7 @@ interface TodoProps {
   title: Title;
   description: Description;
   completed: boolean;
+  completedAt?: CompletedAt;
   tags: Tag[];
   priority: Priority;
   createdAt: Date;
@@ -34,6 +35,7 @@ export class Todo extends AggregateRoot<TodoId> {
       title: Title.create(params.title),
       description: Description.create(params.description),
       completed: false,
+      completedAt: CompletedAt.create(null),
       tags: params.tags.map(t => Tag.create(t)),
       priority: Priority.create(params.position),
       createdAt: new Date(),
@@ -52,6 +54,7 @@ export class Todo extends AggregateRoot<TodoId> {
         title: Title.create(dto.title),
         description: Description.create(dto.description),
         completed: dto.completed,
+        completedAt: dto.completedAt ? CompletedAt.fromString(dto.completedAt.toString()) : CompletedAt.create(null),
         tags: dto.tags.map(t => Tag.create(t)),
         priority: Priority.create(dto.priority),
         createdAt: new Date(dto.createdAt),
@@ -64,15 +67,18 @@ export class Todo extends AggregateRoot<TodoId> {
   complete(): void {
     if (this.props.completed) return;
     
+    const completionTime = new Date();
     this.props.completed = true;
-    this.props.updatedAt = new Date();
-    this.addDomainEvent(new TodoCompletedEvent(this.id));
+    this.props.completedAt = CompletedAt.create(completionTime);
+    this.props.updatedAt = completionTime;
+    this.addDomainEvent(new TodoCompletedEvent(this.id, completionTime));
   }
   
   uncomplete(): void {
     if (!this.props.completed) return;
     
     this.props.completed = false;
+    this.props.completedAt = CompletedAt.create(null);
     this.props.updatedAt = new Date();
   }
   
@@ -102,6 +108,7 @@ export class Todo extends AggregateRoot<TodoId> {
   get title(): string { return this.props.title.value; }
   get description(): string { return this.props.description.value; }
   get completed(): boolean { return this.props.completed; }
+  get completedAt(): Date | null { return this.props.completedAt?.value ?? null; }
   get priority(): number { return this.props.priority.value; }
   get tags(): string[] { return this.props.tags.map(t => t.value); }
   get createdAt(): Date { return this.props.createdAt; }
@@ -114,6 +121,7 @@ export class Todo extends AggregateRoot<TodoId> {
       title: this.title,
       description: this.description,
       completed: this.completed,
+      completedAt: this.props.completedAt?.value ?? null,
       tags: this.tags,
       priority: this.priority,
       createdAt: this.props.createdAt,

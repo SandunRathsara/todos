@@ -4,3 +4,4 @@ export { Description } from './description';
 export { Priority } from './priority';
 export { Tag } from './tag';
 export { UserId } from './user-id';
+export { CompletedAt } from './completed-at';

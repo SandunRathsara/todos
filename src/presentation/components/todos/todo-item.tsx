@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { TodoDTO } from '@/domain/todo/todo.dto';
 import { Check, GripVertical, Trash2, Edit2 } from 'lucide-react';
 import { Button } from '@/presentation/components/ui/button';
+import { CompletionTime } from '../completion-time';
 
 interface TodoItemProps {
   todo: TodoDTO;
@@ -99,18 +100,21 @@ export const TodoItem: React.FC<TodoItemProps> = ({
               {todo.description}
             </p>
           )}
-          {todo.tags.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1">
-              {todo.tags.map(tag => (
-                <span
-                  key={tag}
-                  className="inline-block px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded-full"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )}
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {todo.tags.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {todo.tags.map(tag => (
+                  <span
+                    key={tag}
+                    className="inline-block px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded-full"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+            {todo.completed && <CompletionTime completedAt={todo.completedAt} />}
+          </div>
         </div>
         
         <div className="flex items-center gap-1">

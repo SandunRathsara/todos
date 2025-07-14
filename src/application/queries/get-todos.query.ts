@@ -32,7 +32,18 @@ export class GetTodosHandler implements QueryHandler<GetTodosQuery, TodoDTO[]> {
       );
     }
     
-    filtered.sort((a, b) => a.priority - b.priority);
+    // Sort active todos by priority, completed todos by completion time (newest first)
+    filtered.sort((a, b) => {
+      if (a.completed && b.completed) {
+        const aTime = a.completedAt?.getTime() ?? 0;
+        const bTime = b.completedAt?.getTime() ?? 0;
+        return bTime - aTime; // Newest first
+      }
+      if (a.completed !== b.completed) {
+        return a.completed ? 1 : -1; // Active todos first
+      }
+      return a.priority - b.priority; // Sort active todos by priority
+    });
     
     return filtered.map(t => t.toDTO());
   }

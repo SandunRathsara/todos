@@ -73,7 +73,18 @@ export const useTodosStore = create<TodosState>((set, get) => ({
       );
     }
     
-    return filtered.sort((a, b) => a.priority - b.priority);
+    // Sort active todos by priority, completed todos by completion time (newest first)
+    return filtered.sort((a, b) => {
+      if (a.completed && b.completed) {
+        const aTime = a.completedAt ? new Date(a.completedAt).getTime() : 0;
+        const bTime = b.completedAt ? new Date(b.completedAt).getTime() : 0;
+        return bTime - aTime; // Newest first
+      }
+      if (a.completed !== b.completed) {
+        return a.completed ? 1 : -1; // Active todos first
+      }
+      return a.priority - b.priority; // Sort active todos by priority
+    });
   },
   
   getAllTags: () => {

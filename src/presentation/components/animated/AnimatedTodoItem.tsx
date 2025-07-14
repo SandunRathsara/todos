@@ -1,23 +1,16 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence, useAnimation } from 'framer-motion';
 import { Check, Edit2, Trash2, GripVertical } from 'lucide-react';
+import { TodoDTO } from '@/domain/todo/todo.dto';
+import { CompletionTime } from '../completion-time';
 import { cn } from '@/presentation/lib/transitions';
 import { smoothTodoEntry, smoothInteraction, ultraSmoothSpring } from '@/presentation/lib/animations';
 
-interface Todo {
-  id: string;
-  title: string;
-  description?: string;
-  completed: boolean;
-  tags: string[];
-  priority: number;
-}
-
 interface AnimatedTodoItemProps {
-  todo: Todo;
+  todo: TodoDTO;
   index: number;
   onToggle: (id: string, completed: boolean) => void;
-  onEdit: (todo: Todo) => void;
+  onEdit: (todo: TodoDTO) => void;
   onDelete: (id: string) => void;
   isDragging?: boolean;
   dragHandleProps?: React.HTMLAttributes<HTMLDivElement>;
@@ -156,22 +149,25 @@ export const AnimatedTodoItem: React.FC<AnimatedTodoItemProps> = ({
               </motion.p>
             )}
 
-            {todo.tags.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1">
-                {todo.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className={cn(
-                      "inline-flex items-center px-2 py-1",
-                      "text-xs font-medium rounded-full",
-                      "bg-gray-100 text-gray-700"
-                    )}
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {todo.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1">
+                  {todo.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className={cn(
+                        "inline-flex items-center px-2 py-1",
+                        "text-xs font-medium rounded-full",
+                        "bg-gray-100 text-gray-700"
+                      )}
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {todo.completed && <CompletionTime completedAt={todo.completedAt} />}
+            </div>
           </div>
 
           {/* Action buttons and drag handle container */}

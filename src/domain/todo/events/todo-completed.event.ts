@@ -3,7 +3,8 @@ import { TodoId } from '../value-objects/todo-id';
 
 export class TodoCompletedEvent extends DomainEvent {
   constructor(
-    public readonly todoId: TodoId
+    public readonly todoId: TodoId,
+    public readonly completedAt: Date
   ) {
     super(todoId.toString());
   }

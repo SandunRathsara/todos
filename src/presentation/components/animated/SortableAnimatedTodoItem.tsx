@@ -1,22 +1,14 @@
 import React from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { TodoDTO } from '@/domain/todo/todo.dto';
 import { AnimatedTodoItem } from './AnimatedTodoItem';
 
-interface Todo {
-  id: string;
-  title: string;
-  description?: string;
-  completed: boolean;
-  tags: string[];
-  priority: number;
-}
-
 interface SortableAnimatedTodoItemProps {
-  todo: Todo;
+  todo: TodoDTO;
   index: number;
   onToggle: (id: string, completed: boolean) => void;
-  onEdit: (todo: Todo) => void;
+  onEdit: (todo: TodoDTO) => void;
   onDelete: (id: string) => void;
 }
 

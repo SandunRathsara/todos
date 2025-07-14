@@ -14,7 +14,9 @@ export class LocalStorageTodoRepository implements TodoRepository {
     
     try {
       const dtos: TodoDTO[] = JSON.parse(data);
-      return dtos.map(dto => Todo.fromDTO(dto));
+      // Migrate existing todos without completedAt field
+      const migratedDtos = dtos.map(dto => this.migrateDto(dto));
+      return migratedDtos.map(dto => Todo.fromDTO(dto));
     } catch (error) {
       console.error('Failed to parse todos from localStorage:', error);
       return [];
@@ -64,5 +66,20 @@ export class LocalStorageTodoRepository implements TodoRepository {
     
     const dtos = todos.map(t => t.toDTO());
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dtos));
+  }
+
+  private migrateDto(dto: TodoDTO | Omit<TodoDTO, 'completedAt'>): TodoDTO {
+    // Ensure completedAt field exists
+    if (!('completedAt' in dto)) {
+      const dtoWithCompletedAt = dto as Omit<TodoDTO, 'completedAt'> & { 
+        completed: boolean; 
+        updatedAt: Date; 
+      };
+      return {
+        ...dtoWithCompletedAt,
+        completedAt: dtoWithCompletedAt.completed ? new Date(dtoWithCompletedAt.updatedAt) : null
+      } as TodoDTO;
+    }
+    return dto as TodoDTO;
   }
 }

@@ -22,6 +22,8 @@ import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { TodoDTO } from '@/domain/todo/todo.dto';
 import { SortableTodoItem } from './sortable-todo-item';
 import { TodoItem } from './todo-item';
+import { DateGroup } from '../date-group';
+import { groupTodosByCompletionDate, getDateGroupInfoArray } from '@/presentation/lib/date-utils';
 
 interface TodoListProps {
   todos: TodoDTO[];
@@ -125,18 +127,34 @@ export const TodoList: React.FC<TodoListProps> = ({
       {completedTodos.length > 0 && (
         <div>
           <h2 className="text-sm font-medium text-gray-700 mb-3">Completed Tasks</h2>
-          <div className="space-y-2">
-            {completedTodos.map((todo) => (
-              <div key={todo.id} className="group">
-                <TodoItem
-                  todo={todo}
-                  onToggle={onToggle}
-                  onUpdate={onUpdate}
-                  onDelete={onDelete}
-                />
+          {(() => {
+            const groupedTodos = groupTodosByCompletionDate(completedTodos);
+            const dateGroups = getDateGroupInfoArray(groupedTodos);
+            
+            return (
+              <div>
+                {dateGroups.map((dateGroup) => (
+                  <DateGroup
+                    key={dateGroup.group}
+                    label={dateGroup.label}
+                    group={dateGroup.group}
+                    todos={dateGroup.todos}
+                  >
+                    {dateGroup.todos.map((todo) => (
+                      <div key={todo.id} className="group">
+                        <TodoItem
+                          todo={todo}
+                          onToggle={onToggle}
+                          onUpdate={onUpdate}
+                          onDelete={onDelete}
+                        />
+                      </div>
+                    ))}
+                  </DateGroup>
+                ))}
               </div>
-            ))}
-          </div>
+            );
+          })()}
         </div>
       )}
       

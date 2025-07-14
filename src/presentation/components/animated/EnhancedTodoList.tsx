@@ -17,27 +17,21 @@ import {
   verticalListSortingStrategy,
   arrayMove,
 } from '@dnd-kit/sortable';
+import { TodoDTO } from '@/domain/todo/todo.dto';
 import { AnimatedTodoItem } from './AnimatedTodoItem';
 import { CelebrationEffect, useConfetti } from '../effects/CelebrationEffect';
 import { ShimmerLoader } from '../effects/ShimmerLoader';
 import { SortableAnimatedTodoItem } from './SortableAnimatedTodoItem';
+import { DateGroup } from '../date-group';
+import { groupTodosByCompletionDate, getDateGroupInfoArray } from '@/presentation/lib/date-utils';
 import { staggerChildren, smoothSpring } from '@/presentation/lib/animations';
 import { FileX } from 'lucide-react';
 
-interface Todo {
-  id: string;
-  title: string;
-  description?: string;
-  completed: boolean;
-  tags: string[];
-  priority: number;
-}
-
 interface EnhancedTodoListProps {
-  todos: Todo[];
+  todos: TodoDTO[];
   isLoading?: boolean;
   onToggle: (id: string, completed: boolean) => void;
-  onEdit: (todo: Todo) => void;
+  onEdit: (todo: TodoDTO) => void;
   onDelete: (id: string) => void;
   onReorder: (todoIds: string[]) => void;
   onDragStateChange?: (isDragging: boolean) => void;
@@ -196,18 +190,41 @@ export const EnhancedTodoList: React.FC<EnhancedTodoListProps> = ({
                 Completed ({completedTodos.length})
               </motion.h3>
               
-              <div className="space-y-2 opacity-75">
-                {completedTodos.map((todo, index) => (
-                  <AnimatedTodoItem
-                    key={todo.id}
-                    todo={todo}
-                    index={index}
-                    onToggle={handleToggle}
-                    onEdit={onEdit}
-                    onDelete={onDelete}
-                  />
-                ))}
-              </div>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.2 }}
+                className="opacity-75"
+              >
+                {(() => {
+                  const groupedTodos = groupTodosByCompletionDate(completedTodos);
+                  const dateGroups = getDateGroupInfoArray(groupedTodos);
+                  
+                  return (
+                    <div>
+                      {dateGroups.map((dateGroup) => (
+                        <DateGroup
+                          key={dateGroup.group}
+                          label={dateGroup.label}
+                          group={dateGroup.group}
+                          todos={dateGroup.todos}
+                        >
+                          {dateGroup.todos.map((todo, index) => (
+                            <AnimatedTodoItem
+                              key={todo.id}
+                              todo={todo}
+                              index={index}
+                              onToggle={handleToggle}
+                              onEdit={onEdit}
+                              onDelete={onDelete}
+                            />
+                          ))}
+                        </DateGroup>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </motion.div>
             </div>
           )}
         </motion.div>
