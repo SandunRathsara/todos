@@ -1,13 +1,17 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useTodos } from '@/presentation/hooks/use-todos';
 import { TodoForm } from './todo-form';
 import { TodoList } from './todo-list';
 import { FilterTabs } from './filter-tabs';
-import { Loader2 } from 'lucide-react';
+import { ResponsiveModal } from '@/presentation/components/ui/responsive-modal';
+import { Plus, Loader2 } from 'lucide-react';
+import { Button } from '@/presentation/components/ui/button';
 
 export const TodoApp: React.FC = () => {
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  
   const {
     todos,
     loading,
@@ -45,13 +49,22 @@ export const TodoApp: React.FC = () => {
       </div>
       
       <div className="space-y-6">
-        <TodoForm onSubmit={createTodo} />
-        
-        <FilterTabs
-          filter={filter}
-          onFilterChange={setFilter}
-          counts={counts}
-        />
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <FilterTabs
+            filter={filter}
+            onFilterChange={setFilter}
+            counts={counts}
+          />
+          
+          <Button
+            onClick={() => setIsFormOpen(true)}
+            size="md"
+            className="hidden sm:flex items-center gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            New Task
+          </Button>
+        </div>
         
         {loading ? (
           <div className="flex items-center justify-center py-12">
@@ -67,6 +80,27 @@ export const TodoApp: React.FC = () => {
           />
         )}
       </div>
+      
+      <ResponsiveModal
+        open={isFormOpen}
+        onOpenChange={setIsFormOpen}
+        title="Create New Task"
+      >
+        <TodoForm 
+          onSubmit={async (data) => {
+            await createTodo(data);
+            setIsFormOpen(false);
+          }}
+        />
+      </ResponsiveModal>
+      
+      {/* Floating Action Button for Mobile */}
+      <button
+        onClick={() => setIsFormOpen(true)}
+        className="sm:hidden fixed bottom-6 right-6 w-14 h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-lg flex items-center justify-center z-40 transition-transform hover:scale-110"
+      >
+        <Plus className="w-6 h-6" />
+      </button>
     </div>
   );
 };

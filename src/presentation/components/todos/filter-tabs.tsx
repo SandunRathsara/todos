@@ -30,15 +30,18 @@ export const FilterTabs: React.FC<FilterTabsProps> = ({
         <button
           key={tab.value}
           onClick={() => onFilterChange(tab.value)}
-          className={`flex-1 px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+          className={`flex-1 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors ${
             filter === tab.value
               ? 'bg-white text-gray-900 shadow-sm'
               : 'text-gray-600 hover:text-gray-900'
           }`}
         >
-          {tab.label}
+          <span className="sm:hidden">
+            {tab.value === 'all' ? 'All' : tab.value === 'active' ? 'Active' : 'Done'}
+          </span>
+          <span className="hidden sm:inline">{tab.label}</span>
           {tab.count > 0 && (
-            <span className="ml-2 text-xs text-gray-500">({tab.count})</span>
+            <span className="ml-1 sm:ml-2 text-xs text-gray-500">({tab.count})</span>
           )}
         </button>
       ))}

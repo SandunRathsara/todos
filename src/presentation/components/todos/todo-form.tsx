@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Plus, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { Button } from '@/presentation/components/ui/button';
 import { CreateTodoData } from '@/presentation/hooks/use-todos';
 
@@ -23,7 +23,6 @@ interface TodoFormProps {
 export const TodoForm: React.FC<TodoFormProps> = ({ onSubmit }) => {
   const [tagInput, setTagInput] = useState('');
   const [tags, setTags] = useState<string[]>([]);
-  const [isExpanded, setIsExpanded] = useState(false);
   
   const {
     register,
@@ -47,7 +46,6 @@ export const TodoForm: React.FC<TodoFormProps> = ({ onSubmit }) => {
       });
       reset();
       setTags([]);
-      setIsExpanded(false);
     } catch (error) {
       console.error('Failed to create todo:', error);
     }
@@ -68,20 +66,8 @@ export const TodoForm: React.FC<TodoFormProps> = ({ onSubmit }) => {
     setTags(tags.filter(tag => tag !== tagToRemove));
   };
   
-  if (!isExpanded) {
-    return (
-      <button
-        onClick={() => setIsExpanded(true)}
-        className="w-full p-4 text-left text-gray-500 hover:text-gray-700 hover:bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 hover:border-gray-400 transition-colors flex items-center gap-2"
-      >
-        <Plus className="w-5 h-5" />
-        Add a new task...
-      </button>
-    );
-  }
-  
   return (
-    <form onSubmit={handleSubmit(handleFormSubmit)} className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
+    <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
       <div className="space-y-4">
         <div>
           <input
@@ -138,26 +124,13 @@ export const TodoForm: React.FC<TodoFormProps> = ({ onSubmit }) => {
           )}
         </div>
         
-        <div className="flex gap-2">
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="flex-1"
-          >
-            {isSubmitting ? 'Creating...' : 'Create Todo'}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => {
-              setIsExpanded(false);
-              reset();
-              setTags([]);
-            }}
-          >
-            Cancel
-          </Button>
-        </div>
+        <Button
+          type="submit"
+          disabled={isSubmitting}
+          className="w-full"
+        >
+          {isSubmitting ? 'Creating...' : 'Create Todo'}
+        </Button>
       </div>
     </form>
   );

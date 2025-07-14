@@ -89,7 +89,7 @@ export const useTodos = () => {
     }
   }, [commandBus, updateTodo, loadTodos]);
   
-  const updateTodoItem = useCallback(async (todoId: string, data: UpdateTodoData) => {
+  const updateTodoItem = useCallback(async (todoId: string, data: UpdateTodoData): Promise<void> => {
     try {
       const userId = 'current-user';
       await rateLimiter.checkLimit(userId, 'updateTodo');
@@ -98,7 +98,6 @@ export const useTodos = () => {
         new UpdateTodoCommand(todoId, data)
       );
       updateTodo(todoId, updatedTodo);
-      return updatedTodo;
     } catch (error) {
       console.error('Failed to update todo:', error);
       await loadTodos();
